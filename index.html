@@ -787,6 +787,10 @@
           <input id="f-name" type="text" placeholder="Your Minecraft username" maxlength="32" autocomplete="off">
         </div>
         <div class="field">
+          <label for="f-discord">Discord username</label>
+          <input id="f-discord" type="text" placeholder="So a Warden can reply to you" maxlength="40" autocomplete="off">
+        </div>
+        <div class="field">
           <label for="f-exp">Experience on the server</label>
           <select id="f-exp">
             <option value="new">New: I haven't played on the server yet</option>
@@ -819,7 +823,7 @@
       <button class="btn copybtn" id="sendBtn" type="button" style="display:none"><span>Send to #dome-applications</span></button>
     </div>
   </div>
-  <p class="note rv">This page runs entirely in your browser and stores nothing. The generator works offline; the send button, where shown, posts your application straight to the faction's Discord channel.</p>
+  <p class="note rv">This page runs entirely in your browser and stores nothing. Your application is sent only when you press Send; nothing is stored in your browser.</p>
 </section>
 
 </main>
@@ -1033,9 +1037,9 @@
   })();
 
   /* ---------- application form (runs locally, stores nothing) ---------- */
-  var name=$('#f-name'), exp=$('#f-exp'), reason=$('#f-reason'), pros=$('#f-pros'), cons=$('#f-cons');
+  var name=$('#f-name'), dc=$('#f-discord'), exp=$('#f-exp'), reason=$('#f-reason'), pros=$('#f-pros'), cons=$('#f-cons');
   var out=$('#output'), btn=$('#fileBtn'), copyBtn=$('#copyBtn'), sendBtn=$('#sendBtn'), form=$('#appForm'), lamp=$('#outLamp');
-  if(form && out && btn && copyBtn && name && exp && reason && pros && cons){
+  if(form && out && btn && copyBtn && name && dc && exp && reason && pros && cons){
     /* Discord webhook for #dome-applications: set data-webhook="https://discord.com/api/webhooks/..." on #appForm to enable sending.
        Leave it empty and only the local generator + copy button run; nothing is sent anywhere. */
     var hook=form.getAttribute('data-webhook')||'';
@@ -1044,7 +1048,7 @@
     function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
     function stamp(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
     function plain(){
-      var lines=['DOME APPLICATION','='.repeat(16),'name: '+name.value.trim(),'experience: '+expLine[exp.value]];
+      var lines=['DOME APPLICATION','='.repeat(16),'name: '+name.value.trim(),'discord: '+dc.value.trim(),'experience: '+expLine[exp.value]];
       if(reason.value.trim()){ lines.push('','reason:',reason.value.trim()); }
       if(pros.value.trim()){ lines.push('','pros:',pros.value.trim()); }
       if(cons.value.trim()){ lines.push('','cons:',cons.value.trim()); }
@@ -1054,9 +1058,9 @@
     function setBtn(b,txt){ var s=b.querySelector('span'); if(s) s.textContent=txt; else b.textContent=txt; }
     function generate(){
       var nm=name.value.trim();
-      if(!nm){
+      if(!nm || !dc.value.trim()){
         out.classList.remove('live');
-        out.innerHTML='<span class="outempty">Add your in-game name first; the application needs one.</span>';
+        out.innerHTML='<span class="outempty">Add your in-game name and Discord username first.</span>';
         copyBtn.style.display='none';
         if(sendBtn){ sendBtn.style.display='none'; }
         if(lamp) lamp.classList.add('red');
@@ -1067,6 +1071,7 @@
       var r=esc(reason.value.trim()), ps=esc(pros.value.trim()), cs=esc(cons.value.trim()), lines=[];
       lines.push('<span class="h">DOME APPLICATION</span>');
       lines.push('<span class="f">name</span> '+esc(nm));
+      lines.push('<span class="f">discord</span> '+esc(dc.value.trim()));
       lines.push('<span class="f">experience</span> '+expLine[exp.value]);
       if(r){ lines.push('','<span class="f">reason</span>',r); }
       if(ps){ lines.push('','<span class="f">pros</span>',ps); }
@@ -1084,7 +1089,7 @@
     /* send the plain-text application to the faction's Discord channel via webhook */
     function sendApp(){
       if(!hook || !hookOK || !sendBtn){ return; }
-      if(!name.value.trim()){ toast('Add your in-game name first'); name.focus(); return; }
+      if(!name.value.trim() || !dc.value.trim()){ toast('Add your in-game name and Discord username first'); (name.value.trim()?dc:name).focus(); return; }
       if(!out.classList.contains('live')){ generate(); }
       var text=plain();
       setBtn(sendBtn,'Sending…');
