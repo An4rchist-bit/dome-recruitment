@@ -779,7 +779,7 @@
   <h2 class="rv" style="--d:80ms">Apply to join</h2>
   <p class="lead rv" style="--d:160ms">Fill in the form and copy the generated application to the server's Discord, in the #dome-applications channel. Applications are reviewed weekly by a Warden; you'll get an answer either way, in writing.</p>
   <div class="app-grid rv" style="--d:220ms">
-  <form class="term" id="appForm" autocomplete="off" novalidate data-webhook=https://discord.com/api/webhooks/1579756184326508709/cknL9UvjtQX3oehknoFgnCI7Un150yfaAsOdpTd3QNO91Rn9kfONopVzI2UeFrUW9O9p>
+  <form class="term" id="appForm" autocomplete="off" novalidate data-webhook="https://dome-apply.YOURNAME.workers.dev">
       <div class="term-bar"><i></i><i></i><i></i><span class="t">DOME/REC-01 · Application form</span><span class="lamp"></span></div>
       <div class="gen">
         <div class="field">
@@ -797,16 +797,16 @@
         </div>
         <div class="field">
           <label for="f-reason">Why do you want to join DOME? (optional)</label>
-          <textarea id="f-reason" rows="4" placeholder="A few sentences is plenty. What you'd want out of membership, and what you'd bring to it."></textarea>
+          <textarea id="f-reason" rows="4" maxlength="600" placeholder="A few sentences is plenty. What you'd want out of membership, and what you'd bring to it."></textarea>
         </div>
         <div class="field-row">
           <div class="field">
             <label for="f-pros">Your pros (optional)</label>
-            <textarea id="f-pros" rows="3" placeholder="What you're good at: building, redstone, writing, scouting, keeping a cool head"></textarea>
+            <textarea id="f-pros" rows="3" maxlength="300" placeholder="What you're good at: building, redstone, writing, scouting, keeping a cool head"></textarea>
           </div>
           <div class="field">
             <label for="f-cons">Your cons (optional)</label>
-            <textarea id="f-cons" rows="3" placeholder="What you're still learning, or the work you'd rather leave to someone else"></textarea>
+            <textarea id="f-cons" rows="3" maxlength="300" placeholder="What you're still learning, or the work you'd rather leave to someone else"></textarea>
           </div>
         </div>
         <button class="btn solid" id="fileBtn" type="submit"><span>Generate application</span></button>
@@ -1039,7 +1039,7 @@
     /* Discord webhook for #dome-applications: set data-webhook="https://discord.com/api/webhooks/..." on #appForm to enable sending.
        Leave it empty and only the local generator + copy button run; nothing is sent anywhere. */
     var hook=form.getAttribute('data-webhook')||'';
-    var hookOK=/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(hook);
+    var hookOK=/^https:\/\//.test(hook);
     var expLine={ new:'New: has not played on the server yet', weeks:'Weeks: less than a month on the server', months:'Months: a month or more on the server' };
     function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
     function stamp(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
@@ -1091,13 +1091,10 @@
       sendBtn.disabled=true;
       var reset=function(){ setBtn(sendBtn,'Send to #dome-applications'); sendBtn.disabled=false; };
       var finish=function(ok,msg){ reset(); toast(msg); };
-      fetch(hook+'?wait=true',{
+      fetch(hook,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({
-          username:'DOME Application Bot',
-          content:'```\n'+text+'\n```'
-        })
+        body:JSON.stringify({text:text})
       }).then(function(res){
         if(res.ok){ setBtn(sendBtn,'Sent'); toast('Application sent to #dome-applications'); setTimeout(reset,2000); }
         else if(res.status===429){
